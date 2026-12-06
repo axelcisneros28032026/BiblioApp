@@ -1,9 +1,9 @@
-
+DROP DATABASE IF EXISTS biblioapp;
 
 CREATE DATABASE biblioapp
     CHARACTER SET utf8mb4
     COLLATE utf8mb4_unicode_ci;
-
+	
 USE biblioapp;
 
 CREATE TABLE Roles (
