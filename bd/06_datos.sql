@@ -15,7 +15,7 @@ INSERT INTO Usuarios (id_rol, nombre, correo_institucional, password_hash, activ
     (3, 'Omar Fernando Alvarado Yañez', 'ofalvarado@itparral.edu.mx', '$2y$12$H4xoZ0oab4FhRyyQxSYLX.Ca99sDd8vENC7mYwjX0Yr3CroFkbasq', 1),
     (3, 'Cyntia Gutiérrez Corona', 'cgutierrez@itparral.edu.mx', '$2y$12$H4xoZ0oab4FhRyyQxSYLX.Ca99sDd8vENC7mYwjX0Yr3CroFkbasq', 1),
     (3, 'Jesse Yammal Hernández Moreno', 'jyhernandez@itparral.edu.mx', '$2y$12$H4xoZ0oab4FhRyyQxSYLX.Ca99sDd8vENC7mYwjX0Yr3CroFkbasq', 1),
-    (2, 'Joanna Abigail Aguirre Núñez', 'l24410212@itparral.edu.mx', '$2y$12$H4xoZ0oab4FhRyyQxSYLX.Ca99sDd8vENC7mYwjX0Yr3CroFkbasq', 0),
+    (2, 'Joanna Abigail Aguirre Núñez', 'l24410212@itparral.edu.mx', '$2y$12$H4xoZ0oab4FhRyyQxSYLX.Ca99sDd8vENC7mYwjX0Yr3CroFkbasq', 1),
     (2, 'Rocío Jaqueline Bordier Flores', 'l24410479@itparral.edu.mx', '$2y$12$H4xoZ0oab4FhRyyQxSYLX.Ca99sDd8vENC7mYwjX0Yr3CroFkbasq', 1),
     (2, 'Adjanny Atzin Chávez Lerma', 'l24410164@itparral.edu.mx', '$2y$12$H4xoZ0oab4FhRyyQxSYLX.Ca99sDd8vENC7mYwjX0Yr3CroFkbasq', 1),
     (2, 'Fabian Chavira Lino', 'l24410207@itparral.edu.mx', '$2y$12$H4xoZ0oab4FhRyyQxSYLX.Ca99sDd8vENC7mYwjX0Yr3CroFkbasq', 1),
@@ -146,16 +146,12 @@ INSERT INTO Ejemplares (id_libro, id_ubicacion, cod_inventario, estado) VALUES
     (6, 4, 'BIB-0017', 'baja'),
     (12, 1, 'BIB-0018', 'habilitado');
 
-DROP TRIGGER IF EXISTS trg_validar_lector_activo;
-
 INSERT INTO Prestamos (id_lector, id_admin, fecha_prestamo) VALUES
     (1, 1, DATE_SUB(NOW(), INTERVAL 10 DAY)),
     (2, 1, DATE_SUB(NOW(), INTERVAL 5 DAY)),
     (7, 2, DATE_SUB(NOW(), INTERVAL 3 DAY)),
     (3, 2, DATE_SUB(NOW(), INTERVAL 1 DAY)),
     (8, 1, DATE_SUB(NOW(), INTERVAL 2 DAY));
-
-DROP TRIGGER IF EXISTS trg_validar_fecha_vencimiento;
 
 INSERT INTO Detalle_Prestamo (id_prestamo, id_ejemplar, fecha_vencimiento, fecha_devolucion, id_admin_devolucion, observaciones) VALUES
     (1, 1, DATE_SUB(CURDATE(), INTERVAL 5 DAY), NULL, NULL, NULL),
@@ -167,37 +163,28 @@ INSERT INTO Detalle_Prestamo (id_prestamo, id_ejemplar, fecha_vencimiento, fecha
     (5, 10, DATE_SUB(CURDATE(), INTERVAL 1 DAY), NULL, NULL, NULL),
     (5, 14, DATE_SUB(CURDATE(), INTERVAL 1 DAY), DATE_SUB(NOW(), INTERVAL 1 DAY), 1, NULL);
 
-DELIMITER $$
-
-CREATE TRIGGER trg_validar_lector_activo
-BEFORE INSERT ON Prestamos
-FOR EACH ROW
-BEGIN
-    DECLARE v_activo TINYINT(1);
-
-    SELECT u.activo INTO v_activo
-    FROM Lectores l
-    JOIN Usuarios u ON l.id_usuario = u.id_usuario
-    WHERE l.id_lector = NEW.id_lector;
-
-    IF v_activo IS NULL OR v_activo = 0 THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'El lector no existe o su cuenta se encuentra inactiva';
-    END IF;
-END$$
-
-CREATE TRIGGER trg_validar_fecha_vencimiento
-BEFORE INSERT ON Detalle_Prestamo
-FOR EACH ROW
-BEGIN
-    IF NEW.fecha_vencimiento IS NULL OR NEW.fecha_vencimiento < (SELECT DATE(fecha_prestamo) FROM Prestamos WHERE id_prestamo=NEW.id_prestamo) THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'La fecha de vencimiento no puede ser anterior a la fecha actual';
-    END IF;
-END$$
-
-DELIMITER ;
-
 UPDATE Ejemplares SET estado = 'mantenimiento' WHERE id_ejemplar = 7;
--- Complete every seeded reader account without changing existing identifiers.
-INSERT INTO Lectores(id_usuario) SELECT u.id_usuario FROM Usuarios u LEFT JOIN Lectores l USING(id_usuario) WHERE u.id_rol IN(2,3) AND l.id_lector IS NULL;
-INSERT INTO Alumnos(id_lector,carrera,semestre) SELECT l.id_lector,'Ingeniería en Sistemas Computacionales',4 FROM Lectores l JOIN Usuarios u USING(id_usuario) LEFT JOIN Alumnos a USING(id_lector) WHERE u.id_rol=2 AND a.id_lector IS NULL;
-INSERT INTO Docentes(id_lector,departamento) SELECT l.id_lector,'Docencia' FROM Lectores l JOIN Usuarios u USING(id_usuario) LEFT JOIN Docentes d USING(id_lector) WHERE u.id_rol=3 AND d.id_lector IS NULL;
+
+-- Desactivar cuenta de prueba tras registrar su historial de préstamos
+UPDATE Usuarios SET activo = 0 WHERE id_usuario = 10;
+
+-- Completa cada cuenta de lector precargada sin cambiar los identificadores existentes.
+INSERT INTO Lectores (id_usuario)
+SELECT u.id_usuario
+FROM Usuarios u
+LEFT JOIN Lectores l USING (id_usuario)
+WHERE u.id_rol IN (2, 3) AND l.id_lector IS NULL;
+
+INSERT INTO Alumnos (id_lector, carrera, semestre)
+SELECT l.id_lector, 'Ingeniería en Sistemas Computacionales', 4
+FROM Lectores l
+JOIN Usuarios u USING (id_usuario)
+LEFT JOIN Alumnos a USING (id_lector)
+WHERE u.id_rol = 2 AND a.id_lector IS NULL;
+
+INSERT INTO Docentes (id_lector, departamento)
+SELECT l.id_lector, 'Docencia'
+FROM Lectores l
+JOIN Usuarios u USING (id_usuario)
+LEFT JOIN Docentes d USING (id_lector)
+WHERE u.id_rol = 3 AND d.id_lector IS NULL;

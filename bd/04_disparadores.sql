@@ -57,7 +57,7 @@ CREATE TRIGGER trg_validar_fecha_vencimiento
 BEFORE INSERT ON Detalle_Prestamo
 FOR EACH ROW
 BEGIN
-    IF NEW.fecha_vencimiento IS NULL OR NEW.fecha_vencimiento < (SELECT DATE(fecha_prestamo) FROM Prestamos WHERE id_prestamo=NEW.id_prestamo) THEN
+    IF NEW.fecha_vencimiento IS NULL OR NEW.fecha_vencimiento < (SELECT DATE(fecha_prestamo) FROM Prestamos WHERE id_prestamo = NEW.id_prestamo) THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'La fecha de vencimiento no puede ser anterior a la fecha actual';
     END IF;
 END$$
@@ -67,14 +67,15 @@ CREATE TRIGGER trg_auditoria_usuario
 AFTER UPDATE ON Usuarios
 FOR EACH ROW
 BEGIN
-    IF @actor IS NOT NULL AND NOT EXISTS(SELECT 1 FROM Usuarios WHERE id_usuario=@actor) THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='El actor de auditoría no existe';
+    IF @actor IS NOT NULL AND NOT EXISTS (SELECT 1 FROM Usuarios WHERE id_usuario = @actor) THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'El actor de auditoría no existe';
     END IF;
+
     INSERT INTO Bitacora_Usuarios (
         tabla_afectada, operacion, id_registro, usuario_bd, fecha_evento, valor_anterior, valor_nuevo
     )
     VALUES (
-        'Usuarios', 'UPDATE', OLD.id_usuario, CONCAT(USER(), ' / app:', COALESCE(@actor,'SQL')), NOW(),
+        'Usuarios', 'UPDATE', OLD.id_usuario, CONCAT(USER(), ' / app:', COALESCE(@actor, 'SQL')), NOW(),
         CONCAT('nombre=', OLD.nombre, ', correo=', OLD.correo_institucional, ', activo=', OLD.activo, ', rol=', OLD.id_rol),
         CONCAT('nombre=', NEW.nombre, ', correo=', NEW.correo_institucional, ', activo=', NEW.activo, ', rol=', NEW.id_rol)
     );
@@ -120,17 +121,29 @@ BEGIN
                 SET MESSAGE_TEXT = 'No se puede cambiar el libro del ejemplar porque ya cuenta con historial de préstamos.';
         END IF;
     END IF;
-	
 END$$
 
-CREATE TRIGGER trg_perfil_admin BEFORE INSERT ON Admins FOR EACH ROW
+DROP TRIGGER IF EXISTS trg_perfil_admin$$
+CREATE TRIGGER trg_perfil_admin
+BEFORE INSERT ON Admins
+FOR EACH ROW
 BEGIN
- IF (SELECT id_rol FROM Usuarios WHERE id_usuario=NEW.id_usuario)<>1 THEN
- SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='El perfil administrativo requiere rol Administrador'; END IF;
+    IF (SELECT id_rol FROM Usuarios WHERE id_usuario = NEW.id_usuario) <> 1 THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'El perfil administrativo requiere rol Administrador';
+    END IF;
 END$$
-CREATE TRIGGER trg_rol_coherente BEFORE UPDATE ON Usuarios FOR EACH ROW
+
+DROP TRIGGER IF EXISTS trg_rol_coherente$$
+CREATE TRIGGER trg_rol_coherente
+BEFORE UPDATE ON Usuarios
+FOR EACH ROW
 BEGIN
- IF NEW.id_rol<>OLD.id_rol AND (EXISTS(SELECT 1 FROM Admins WHERE id_usuario=OLD.id_usuario) OR EXISTS(SELECT 1 FROM Lectores WHERE id_usuario=OLD.id_usuario)) THEN
- SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='No se permite cambiar el rol de una cuenta con perfil'; END IF;
+    IF NEW.id_rol <> OLD.id_rol AND (
+        EXISTS (SELECT 1 FROM Admins WHERE id_usuario = OLD.id_usuario)
+        OR EXISTS (SELECT 1 FROM Lectores WHERE id_usuario = OLD.id_usuario)
+    ) THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'No se permite cambiar el rol de una cuenta con perfil';
+    END IF;
 END$$
+
 DELIMITER ;
