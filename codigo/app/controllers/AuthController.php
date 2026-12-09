@@ -1,46 +1,75 @@
-
 <?php
+
+declare(strict_types=1);
 
 require_once dirname(__DIR__, 2) . '/config/conexion.php';
 
 class AuthController
 {
-    public static function login(string $correo, string $password): bool
+    /**
+     * @return array{ok: bool, motivo: string, mensaje: string}
+     */
+    public static function autenticar(string $correo, string $password): array
     {
-        if (session_status() !== PHP_SESSION_ACTIVE) {
+        if (session_status() === PHP_SESSION_NONE) {
             session_start();
         }
 
-        $sql = "SELECT
-                    u.id_usuario,
-                    u.nombre,
-                    u.correo_institucional,
-                    u.password_hash,
-                    r.nombre AS rol
+        $correoLimpio = trim($correo);
+
+        if ($correoLimpio === '' || $password === '') {
+            return [
+                'ok' => false,
+                'motivo' => 'campos_vacios',
+                'mensaje' => 'Ingresa tu correo y contraseña.'
+            ];
+        }
+
+        $sql = 'SELECT u.id_usuario, u.nombre, u.correo_institucional, u.password_hash, u.activo, r.nombre AS rol
                 FROM Usuarios u
-                INNER JOIN Roles r ON r.id_rol = u.id_rol
+                JOIN Roles r ON r.id_rol = u.id_rol
                 WHERE u.correo_institucional = :correo
-                  AND u.activo = 1
-                LIMIT 1";
+                LIMIT 1';
 
         $conexion = Conexion::conectar();
-        $consulta = $conexion->prepare($sql);
-        $consulta->execute(['correo' => $correo]);
+        $stmt = $conexion->prepare($sql);
+        $stmt->bindValue(':correo', $correoLimpio, PDO::PARAM_STR);
+        $stmt->execute();
 
-        $usuario = $consulta->fetch();
+        $usuario = $stmt->fetch(PDO::FETCH_ASSOC);
 
-        if (!$usuario || !password_verify($password, $usuario['password_hash'])) {
-            return false;
+        if ($usuario === false || !password_verify($password, (string) $usuario['password_hash'])) {
+            return [
+                'ok' => false,
+                'motivo' => 'credenciales_invalidas',
+                'mensaje' => 'Correo o contraseña incorrectos.'
+            ];
+        }
+
+        if ((int) ($usuario['activo'] ?? 0) !== 1) {
+            return [
+                'ok' => false,
+                'motivo' => 'cuenta_desactivada',
+                'mensaje' => 'Tu cuenta está desactivada. Comunícate con el administrador.'
+            ];
         }
 
         session_regenerate_id(true);
 
-        $_SESSION['id_usuario'] = $usuario['id_usuario'];
-        $_SESSION['nombre'] = $usuario['nombre'];
-        $_SESSION['correo'] = $usuario['correo_institucional'];
-        $_SESSION['rol'] = $usuario['rol'];
+        $_SESSION['id_usuario'] = (int) $usuario['id_usuario'];
+        $_SESSION['nombre'] = (string) $usuario['nombre'];
+        $_SESSION['correo'] = (string) $usuario['correo_institucional'];
+        $_SESSION['rol'] = (string) $usuario['rol'];
 
-        return true;
+        return [
+            'ok' => true,
+            'motivo' => 'autenticado',
+            'mensaje' => 'Inicio de sesión exitoso.'
+        ];
+    }
+
+    public static function login(string $correo, string $password): bool
+    {
+        return self::autenticar($correo, $password)['ok'];
     }
 }
-
