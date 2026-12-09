@@ -1,12 +1,31 @@
 USE biblioapp;
-DROP ROLE IF EXISTS admin;
-DROP USER IF EXISTS 'admin'@'localhost';
-
-CREATE ROLE admin;
-GRANT SELECT, INSERT, UPDATE, DELETE, EXECUTE
-ON biblioapp.*
-TO admin;
-
+DROP USER IF EXISTS 'admin'@'localhost','admin'@'127.0.0.1';
+DROP ROLE IF EXISTS 'biblioapp_rol';
+CREATE ROLE 'biblioapp_rol';
+GRANT SELECT ON biblioapp.Roles TO 'biblioapp_rol';
+GRANT SELECT, INSERT, UPDATE, DELETE ON biblioapp.Usuarios TO 'biblioapp_rol';
+GRANT SELECT, INSERT, DELETE ON biblioapp.Admins TO 'biblioapp_rol';
+GRANT SELECT, INSERT, DELETE ON biblioapp.Lectores TO 'biblioapp_rol';
+GRANT SELECT, INSERT, DELETE ON biblioapp.Alumnos TO 'biblioapp_rol';
+GRANT SELECT, INSERT, DELETE ON biblioapp.Docentes TO 'biblioapp_rol';
+GRANT SELECT, INSERT, UPDATE, DELETE ON biblioapp.Libros TO 'biblioapp_rol';
+GRANT SELECT, INSERT, UPDATE, DELETE ON biblioapp.Ejemplares TO 'biblioapp_rol';
+GRANT SELECT, INSERT, DELETE ON biblioapp.Libro_Autor TO 'biblioapp_rol';
+GRANT SELECT, INSERT, UPDATE, DELETE ON biblioapp.Editoriales TO 'biblioapp_rol';
+GRANT SELECT, INSERT, UPDATE, DELETE ON biblioapp.Categorias TO 'biblioapp_rol';
+GRANT SELECT, INSERT, UPDATE, DELETE ON biblioapp.Autores TO 'biblioapp_rol';
+GRANT SELECT, INSERT, UPDATE, DELETE ON biblioapp.Ubicaciones TO 'biblioapp_rol';
+GRANT SELECT ON biblioapp.Prestamos TO 'biblioapp_rol';
+GRANT SELECT ON biblioapp.Detalle_Prestamo TO 'biblioapp_rol';
+GRANT SELECT ON biblioapp.vw_catalogo_inventario TO 'biblioapp_rol';
+GRANT SELECT ON biblioapp.vw_ejemplares_detalle TO 'biblioapp_rol';
+GRANT SELECT ON biblioapp.vw_detalle_prestamos TO 'biblioapp_rol';
+GRANT SELECT ON biblioapp.vw_prestamos_vencidos TO 'biblioapp_rol';
+GRANT SELECT ON biblioapp.vw_usuarios_completo TO 'biblioapp_rol';
+GRANT EXECUTE ON FUNCTION biblioapp.fn_dias_atraso TO 'biblioapp_rol';
+GRANT EXECUTE ON PROCEDURE biblioapp.sp_registrar_prestamo TO 'biblioapp_rol';
+GRANT EXECUTE ON PROCEDURE biblioapp.sp_registrar_devolucion TO 'biblioapp_rol';
 CREATE USER 'admin'@'localhost' IDENTIFIED BY 'admin';
-GRANT admin TO 'admin'@'localhost';
-SET DEFAULT ROLE admin TO 'admin'@'localhost';
+CREATE USER 'admin'@'127.0.0.1' IDENTIFIED BY 'admin';
+GRANT 'biblioapp_rol' TO 'admin'@'localhost','admin'@'127.0.0.1';
+SET DEFAULT ROLE 'biblioapp_rol' TO 'admin'@'localhost','admin'@'127.0.0.1';
