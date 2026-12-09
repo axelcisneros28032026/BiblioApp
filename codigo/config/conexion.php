@@ -1,8 +1,12 @@
 <?php
 
+declare(strict_types=1);
+
 require_once dirname(__DIR__) . '/vendor/autoload.php';
 
-$dotenv = Dotenv\Dotenv::createImmutable(dirname(__DIR__));
+use Dotenv\Dotenv;
+
+$dotenv = Dotenv::createImmutable(dirname(__DIR__));
 $dotenv->safeLoad();
 
 class Conexion
@@ -15,11 +19,11 @@ class Conexion
             return self::$conexion;
         }
 
-        $host = $_ENV['DB_HOST'] ?? 'localhost';
-        $puerto = $_ENV['DB_PORT'] ?? '3306';
-        $base = $_ENV['DB_NAME'] ?? '';
-        $usuario = $_ENV['DB_USER'] ?? '';
-        $clave = $_ENV['DB_PASSWORD'] ?? '';
+        $host = trim((string) ($_ENV['DB_HOST'] ?? 'localhost'));
+        $puerto = trim((string) ($_ENV['DB_PORT'] ?? '3306'));
+        $base = trim((string) ($_ENV['DB_NAME'] ?? ''));
+        $usuario = trim((string) ($_ENV['DB_USER'] ?? ''));
+        $clave = (string) ($_ENV['DB_PASSWORD'] ?? '');
 
         if ($base === '' || $usuario === '') {
             throw new RuntimeException(
@@ -27,7 +31,12 @@ class Conexion
             );
         }
 
-        $dsn = "mysql:host=$host;port=$puerto;dbname=$base;charset=utf8mb4";
+        $dsn = sprintf(
+            'mysql:host=%s;port=%s;dbname=%s;charset=utf8mb4',
+            $host,
+            $puerto,
+            $base
+        );
 
         self::$conexion = new PDO(
             $dsn,
@@ -40,6 +49,7 @@ class Conexion
             ]
         );
 
+        self::$conexion->exec('SET @actor = ' . (int) ($_SESSION['id_usuario'] ?? 0));
         return self::$conexion;
     }
 }
