@@ -1,464 +1,292 @@
-<?php
-$nombre = htmlspecialchars(
-    $_SESSION['nombre'] ?? 'Administrador',
-    ENT_QUOTES,
-    'UTF-8'
-);
-?>
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BiblioApp - Registrar usuario</title>
-
-    <link rel="stylesheet" href="assets/css/estilos.css">
-
+    <title>Registrar Usuario | BiblioApp</title>
     <style>
-        :root{
-            --primary: rgb(0,0,255);
-            --primary-dark: rgb(0,0,200);
+        :root {
+            --primary: #bf0000;
+            --primary-dark: #800000;
+            --success: #10B981;
+            --danger: #DC2626;
+            --bg: #F5F7FB;
+            --card: #FFFFFF;
+            --text: #1F2937;
+            --text-light: #6B7280;
+            --border: #E5E7EB;
         }
 
-        body{
-            background:#F5F7FB;
-            font-family:'Inter',sans-serif;
+        body {
+            margin: 0;
+            background: var(--bg);
+            font-family: 'Inter', sans-serif;
+            color: var(--text);
         }
 
-        .contenedor{
-            max-width:1000px;
-            margin:30px auto;
+        .container {
+            max-width: 900px;
+            margin: auto;
+            padding: 30px;
         }
 
-        .topbar{
-            background:var(--primary);
-            color:#fff;
-
-            border-radius:20px;
-            padding:30px;
-            margin-bottom:30px;
-
-            box-shadow:0 10px 25px rgba(0,0,0,.08);
+        .card {
+            background: var(--card);
+            padding: 30px;
+            border-radius: 18px;
+            border: 1px solid var(--border);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, .06);
         }
 
-        .topbar h1,
-        .topbar h2{
-            color:#fff;
-            margin:0;
+        h1 {
+            margin-top: 0;
+            margin-bottom: 10px;
         }
 
-        .topbar h2{
-            margin-top:5px;
-            font-size:1rem;
-            font-weight:500;
+        .descripcion {
+            color: var(--text-light);
+            margin-bottom: 25px;
         }
 
-        .card{
-            background:#fff;
-
-            border:1px solid #E5E7EB;
-            border-radius:18px;
-
-            padding:25px;
-            margin-bottom:25px;
-
-            box-shadow:0 10px 25px rgba(0,0,0,.05);
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
         }
 
-        .card h3{
-            margin-bottom:10px;
+        input,
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-sizing: border-box;
+            font-family: inherit;
+            font-size: 14px;
+            background: var(--card);
         }
 
-        .card p{
-            color:#6B7280;
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(191, 0, 0, .1);
         }
 
-        .formulario{
-            display:grid;
-            gap:18px;
+        .extra {
+            margin-bottom: 20px;
+            padding: 20px;
+            background: #F9FAFB;
+            border: 1px solid var(--border);
+            border-radius: 12px;
         }
 
-        .form-group{
-            display:flex;
-            flex-direction:column;
+        .extra h3 {
+            color: var(--primary);
+            margin-top: 0;
+            margin-bottom: 15px;
+            font-size: 16px;
         }
 
-        .form-group label{
-            margin-bottom:8px;
-            font-weight:600;
+        .extra input:last-child {
+            margin-bottom: 0;
         }
 
-        .form-group input,
-        .form-group select{
-            padding:12px 14px;
-            border:1px solid #E5E7EB;
-            border-radius:12px;
-            font-size:1rem;
+        .mensaje {
+            background: #ECFDF5;
+            color: #065F46;
+            border: 1px solid var(--success);
+            padding: 12px 16px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-weight: 600;
         }
 
-        .form-group input:focus,
-        .form-group select:focus{
-            outline:none;
-            border-color:var(--primary);
-            box-shadow:0 0 0 4px rgba(0,0,255,.12);
+        .error {
+            background: #FEF2F2;
+            color: #991B1B;
+            border: 1px solid var(--danger);
+            padding: 12px 16px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-weight: 600;
         }
 
-        .extra{
-            margin-top:10px;
-            padding:20px;
-
-            background:#F9FAFB;
-
-            border:1px solid #E5E7EB;
-            border-radius:15px;
+        .acciones {
+            display: flex;
+            gap: 15px;
+            margin-top: 15px;
+            flex-wrap: wrap;
         }
 
-        .extra h4{
-            color:var(--primary);
-            margin-bottom:15px;
+        .btn {
+            display: inline-block;
+            border: none;
+            background: var(--primary);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 14px;
         }
 
-        .extra .form-group{
-            margin-bottom:15px;
+        .btn:hover {
+            background: var(--primary-dark);
         }
 
-        .boton{
-            background:var(--primary);
-            color:#fff;
-
-            border:none;
-            border-radius:12px;
-
-            padding:14px;
-
-            font-size:1rem;
-            font-weight:600;
-
-            cursor:pointer;
-
-            transition:.3s;
+        .btn-secondary {
+            background: #6B7280;
         }
 
-        .boton:hover{
-            background:var(--primary-dark);
-        }
-
-        .footer{
-            margin-top:25px;
-        }
-
-        .volver{
-            display:inline-block;
-
-            text-decoration:none;
-
-            color:var(--primary);
-            border:1px solid var(--primary);
-
-            padding:12px 20px;
-            border-radius:12px;
-
-            font-weight:600;
-
-            transition:.3s;
-        }
-
-        .volver:hover{
-            background:var(--primary);
-            color:#fff;
-        }
-
-        .error{
-            background:#FEE2E2;
-            color:#B91C1C;
-
-            padding:12px;
-            border-radius:12px;
-
-            margin-bottom:15px;
-        }
-
-        .mensaje{
-            background:#DCFCE7;
-            color:#166534;
-
-            padding:12px;
-            border-radius:12px;
-
-            margin-bottom:15px;
-        }
-
-        @media(max-width:768px){
-
-            .contenedor{
-                margin:15px;
-            }
-
-            .topbar{
-                text-align:center;
-            }
-
-            .footer{
-                text-align:center;
-            }
-
-            .volver,
-            .boton{
-                width:100%;
-            }
+        .btn-secondary:hover {
+            background: #4B5563;
         }
     </style>
-
 </head>
 <body>
 
-<main class="contenedor">
+<div class="container">
+    <div class="card">
+        <h1>👤 Registrar Usuario</h1>
 
-    <header class="topbar">
-        <h1>BiblioApp</h1>
-        <h2>Registrar usuario</h2>
-    </header>
-
-    <section class="card">
-
-        <h3>Bienvenido(a), <?= $nombre ?></h3>
-
-        <p>
+        <p class="descripcion">
             Registra nuevos alumnos o docentes en el sistema.
         </p>
 
-    </section>
-
-    <section class="card">
-
-        <h3>Datos del usuario</h3>
+        <?php if (!empty($mensaje)): ?>
+            <div class="mensaje">
+                <?= htmlspecialchars($mensaje, ENT_QUOTES, 'UTF-8') ?>
+            </div>
+        <?php endif; ?>
 
         <?php if (!empty($error)): ?>
-            <p class="error">
+            <div class="error">
                 <?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?>
-            </p>
-        <?php endif; ?>
-
-        <?php if (!empty($mensaje)): ?>
-            <p class="mensaje">
-                <?= htmlspecialchars($mensaje, ENT_QUOTES, 'UTF-8') ?>
-            </p>
-        <?php endif; ?>
-
-        <form
-            class="formulario"
-            action="index.php?pagina=registrar_usuario"
-            method="POST"
-        >
-
-            <div class="form-group">
-                <label for="tipo">
-                    Tipo de usuario
-                </label>
-
-                <select
-                    name="tipo"
-                    id="tipo"
-                    required
-                >
-                    <option value="">
-                        Selecciona una opción
-                    </option>
-
-                    <option value="Alumno">
-                        Alumno
-                    </option>
-
-                    <option value="Docente">
-                        Docente
-                    </option>
-                </select>
             </div>
+        <?php endif; ?>
 
-            <div class="form-group">
+        <form action="index.php?pagina=registrar_usuario" method="POST">
+            <label for="tipo">Tipo de usuario *</label>
+            <select name="tipo" id="tipo" required>
+                <option value="">Selecciona una opción</option>
+                <option value="Administrador">Administrador</option>
+                <option value="Alumno" <?= ($_POST['tipo'] ?? '') === 'Alumno' ? 'selected' : '' ?>>
+                    Alumno
+                </option>
+                <option value="Docente" <?= ($_POST['tipo'] ?? '') === 'Docente' ? 'selected' : '' ?>>
+                    Docente
+                </option>
+            </select>
 
-                <label for="nombre">
-                    Nombre completo
-                </label>
+            <label for="nombre">Nombre completo *</label>
+            <input
+                type="text"
+                id="nombre"
+                name="nombre"
+                maxlength="120"
+                value="<?= htmlspecialchars($_POST['nombre'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                required
+            >
 
+            <label for="correo">Correo institucional *</label>
+            <input
+                type="email"
+                id="correo"
+                name="correo"
+                maxlength="120"
+                value="<?= htmlspecialchars($_POST['correo'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                required
+            >
+
+            <div id="camposAlumno" class="extra" hidden>
+                <h3>Información académica</h3>
+
+                <label for="carrera">Carrera *</label>
                 <input
                     type="text"
-                    id="nombre"
-                    name="nombre"
-                    maxlength="120"
-                    required
+                    id="carrera"
+                    name="carrera"
+                    maxlength="80"
+                    value="<?= htmlspecialchars($_POST['carrera'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
                 >
 
-            </div>
-
-            <div class="form-group">
-
-                <label for="correo">
-                    Correo institucional
-                </label>
-
+                <label for="semestre">Semestre *</label>
                 <input
-                    type="email"
-                    id="correo"
-                    name="correo"
-                    maxlength="120"
-                    required
+                    type="number"
+                    id="semestre"
+                    name="semestre"
+                    min="1"
+                    max="12"
+                    value="<?= htmlspecialchars($_POST['semestre'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
                 >
-
             </div>
 
-            <div
-                id="camposAlumno"
-                class="extra"
-                hidden
+            <div id="camposDocente" class="extra" hidden>
+                <h3>Información del docente</h3>
+
+                <label for="departamento">Departamento *</label>
+                <input
+                    type="text"
+                    id="departamento"
+                    name="departamento"
+                    maxlength="80"
+                    value="<?= htmlspecialchars($_POST['departamento'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                >
+            </div>
+
+            <label for="password">Contraseña *</label>
+            <input
+                type="password"
+                id="password"
+                name="password"
+                required
             >
 
-                <h4>Información académica</h4>
-
-                <div class="form-group">
-
-                    <label for="carrera">
-                        Carrera
-                    </label>
-
-                    <input
-                        type="text"
-                        id="carrera"
-                        name="carrera"
-                        maxlength="80"
-                    >
-
-                </div>
-
-                <div class="form-group">
-
-                    <label for="semestre">
-                        Semestre
-                    </label>
-
-                    <input
-                        type="number"
-                        id="semestre"
-                        name="semestre"
-                        min="1"
-                        max="12"
-                    >
-
-                </div>
-
-            </div>
-
-            <div
-                id="camposDocente"
-                class="extra"
-                hidden
+            <label for="confirmar_password">Confirmar contraseña *</label>
+            <input
+                type="password"
+                id="confirmar_password"
+                name="confirmar_password"
+                required
             >
 
-                <h4>Información del docente</h4>
-
-                <div class="form-group">
-
-                    <label for="departamento">
-                        Departamento
-                    </label>
-
-                    <input
-                        type="text"
-                        id="departamento"
-                        name="departamento"
-                        maxlength="80"
-                    >
-
-                </div>
-
+            <div class="acciones">
+                <button type="submit" class="btn">
+                    Registrar usuario
+                </button>
+                <a href="index.php?pagina=gestionar_usuarios" class="btn btn-secondary">
+                    Volver
+                </a>
             </div>
-
-            <div class="form-group">
-
-                <label for="password">
-                    Contraseña
-                </label>
-
-                <input
-                    type="password"
-                    id="password"
-                    name="password"
-                    required
-                >
-
-            </div>
-
-            <div class="form-group">
-
-                <label for="confirmar_password">
-                    Confirmar contraseña
-                </label>
-
-                <input
-                    type="password"
-                    id="confirmar_password"
-                    name="confirmar_password"
-                    required
-                >
-
-            </div>
-
-            <button
-                type="submit"
-                class="boton"
-            >
-                Registrar usuario
-            </button>
-
         </form>
-
-    </section>
-
-    <footer class="footer">
-
-        <a
-            href="index.php?pagina=admin"
-            class="volver"
-        >
-            Volver
-        </a>
-
-    </footer>
-
-</main>
+    </div>
+</div>
 
 <script>
+    const tipo = document.getElementById('tipo');
+    const camposAlumno = document.getElementById('camposAlumno');
+    const camposDocente = document.getElementById('camposDocente');
+    const carrera = document.getElementById('carrera');
+    const semestre = document.getElementById('semestre');
+    const departamento = document.getElementById('departamento');
 
-const tipo = document.getElementById('tipo');
+    function actualizarFormulario() {
+        const esAlumno = tipo.value === 'Alumno';
+        const esDocente = tipo.value === 'Docente';
 
-const camposAlumno = document.getElementById('camposAlumno');
-const camposDocente = document.getElementById('camposDocente');
+        camposAlumno.hidden = !esAlumno;
+        camposDocente.hidden = !esDocente;
 
-const carrera = document.getElementById('carrera');
-const semestre = document.getElementById('semestre');
-const departamento = document.getElementById('departamento');
+        carrera.required = esAlumno;
+        semestre.required = esAlumno;
+        departamento.required = esDocente;
+    }
 
-function actualizarFormulario() {
-
-    const esAlumno = tipo.value === 'Alumno';
-    const esDocente = tipo.value === 'Docente';
-
-    camposAlumno.hidden = !esAlumno;
-    camposDocente.hidden = !esDocente;
-
-    carrera.required = esAlumno;
-    semestre.required = esAlumno;
-    departamento.required = esDocente;
-}
-
-tipo.addEventListener(
-    'change',
-    actualizarFormulario
-);
-
-actualizarFormulario();
-
+    tipo.addEventListener('change', actualizarFormulario);
+    actualizarFormulario();
 </script>
 
 </body>
