@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" width="32" height="32">
+  <defs>
+    <g id="top-face">
+      <rect width="16" height="16" fill="#B8945F" />
+      <path d="M0,1h16v1H0z M0,4h16v1H0z M0,7h16v1H0z M0,11h16v1H0z M0,14h16v1H0z" fill="#9C7C4C" />
+      <path d="M2,0h3v1H2z M9,2h4v1H9z M4,5h5v1H4z M11,8h3v1h-3z M1,12h6v1H1z M8,15h5v1H8z" fill="#82653B" />
+      <path d="M6,2h2v1H6z M1,6h2v1H1z M12,10h3v1h-3z M5,13h3v1H5z" fill="#C9A874" />
+    </g>
+
+    <g id="left-face">
+      <rect width="16" height="16" fill="#A68350" />
+      <path d="M0,0h16v1H0z M0,7h16v2H0z M0,15h16v1H0z M0,0h1v16H0z M15,0h1v16h-1z" fill="#8D6E41" />
+      
+      <rect x="1" y="1" width="14" height="6" fill="#211A11" />
+      <rect x="1" y="2" width="1" height="5" fill="#9E1B1B" />
+      <rect x="1" y="3" width="1" height="2" fill="#B82525" />
+      <rect x="2" y="3" width="2" height="4" fill="#632E12" />
+      <rect x="4" y="2" width="1" height="5" fill="#B82525" />
+      <rect x="5" y="3" width="1" height="4" fill="#7D1414" />
+      <rect x="6" y="4" width="1" height="3" fill="#245B9E" />
+      <rect x="7" y="5" width="1" height="2" fill="#5D8218" />
+      <rect x="8" y="3" width="1" height="4" fill="#6E991D" />
+      <rect x="9" y="2" width="2" height="5" fill="#9E9614" />
+      <rect x="9" y="3" width="2" height="1" fill="#B5B5B5" />
+      <rect x="11" y="4" width="1" height="3" fill="#8F1717" />
+      <rect x="12" y="2" width="2" height="5" fill="#245B9E" />
+      <rect x="14" y="4" width="1" height="3" fill="#177A68" />
+
+      <rect x="1" y="9" width="14" height="6" fill="#211A11" />
+      <rect x="1" y="10" width="2" height="5" fill="#9E1B1B" />
+      <rect x="1" y="11" width="2" height="1" fill="#B5B5B5" />
+      <rect x="3" y="11" width="1" height="4" fill="#177A68" />
+      <rect x="4" y="10" width="2" height="5" fill="#245B9E" />
+      <rect x="6" y="9" width="2" height="6" fill="#5D8218" />
+      <rect x="6" y="12" width="2" height="2" fill="#3D3D3D" />
+      <rect x="8" y="10" width="1" height="5" fill="#8F1717" />
+      <rect x="9" y="11" width="1" height="4" fill="#B82525" />
+      <rect x="10" y="12" width="1" height="3" fill="#3B2512" />
+      <rect x="11" y="10" width="2" height="5" fill="#5D8218" />
+      <rect x="13" y="11" width="2" height="4" fill="#177A68" />
+      <rect x="13" y="13" width="2" height="1" fill="#B5B5B5" />
+    </g>
+
+    <g id="right-face">
+      <rect width="16" height="16" fill="#82653B" />
+      <path d="M0,0h16v1H0z M0,7h16v2H0z M0,15h16v1H0z M0,0h1v16H0z M15,0h1v16h-1z" fill="#6B522E" />
+      
+      <rect x="1" y="1" width="14" height="6" fill="#17120C" />
+      <rect x="1" y="4" width="1" height="3" fill="#6E1212" />
+      <rect x="2" y="3" width="2" height="4" fill="#47210D" />
+      <rect x="4" y="2" width="2" height="5" fill="#821919" />
+      <rect x="6" y="4" width="1" height="3" fill="#1A4273" />
+      <rect x="7" y="5" width="1" height="2" fill="#425C11" />
+      <rect x="8" y="3" width="1" height="4" fill="#4E6E14" />
+      <rect x="9" y="2" width="2" height="5" fill="#736D0E" />
+      <rect x="9" y="3" width="2" height="1" fill="#878787" />
+      <rect x="11" y="4" width="1" height="3" fill="#661010" />
+      <rect x="12" y="2" width="2" height="5" fill="#1A4273" />
+      <rect x="14" y="2" width="1" height="5" fill="#10574A" />
+
+      <rect x="1" y="9" width="14" height="6" fill="#17120C" />
+      <rect x="1" y="11" width="2" height="4" fill="#6E1212" />
+      <rect x="1" y="12" width="2" height="1" fill="#878787" />
+      <rect x="3" y="11" width="1" height="4" fill="#10574A" />
+      <rect x="4" y="10" width="2" height="5" fill="#1A4273" />
+      <rect x="6" y="9" width="2" height="6" fill="#425C11" />
+      <rect x="6" y="12" width="2" height="2" fill="#2B2B2B" />
+      <rect x="8" y="10" width="2" height="5" fill="#6E1212" />
+      <rect x="10" y="11" width="1" height="4" fill="#29190C" />
+      <rect x="11" y="10" width="2" height="5" fill="#425C11" />
+      <rect x="13" y="10" width="2" height="5" fill="#10574A" />
+      <rect x="13" y="12" width="2" height="1" fill="#878787" />
+    </g>
+  </defs>
+
+  <g transform="translate(150, 6)">
+    <g transform="matrix(7.8, 4.503, -7.8, 4.503, 0, 0)">
+      <use href="#top-face" />
+    </g>
+    <g transform="matrix(7.8, 4.503, 0, 9.006, -124.8, 72.05)">
+      <use href="#left-face" />
+    </g>
+    <g transform="matrix(7.8, -4.503, 0, 9.006, 0, 144.1)">
+      <use href="#right-face" />
+    </g>
+  </g>
+</svg>
